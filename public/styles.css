@@ -953,30 +953,99 @@ button:disabled {
 }
 
 .stratagem-result {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 9px;
+  margin: 0 0 9px;
   padding: 7px;
-  border: 1px solid #8f7040;
-  border-radius: 9px;
-  background: #28261c;
   color: #fff0c9;
-}
-
-.stratagem-result img {
-  width: 68px;
-  height: 54px;
-  flex: none;
-  border-radius: 5px;
-  object-fit: cover;
-}
-
-.stratagem-result p {
-  margin: 3px 0 0;
   font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.map-stratagem {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: rgba(23, 20, 12, 0.68);
+  color: #fff0c9;
+  pointer-events: none;
+}
+
+.map-stratagem img,
+.stratagem-seal {
+  border: 1px solid #e5c179;
+  border-radius: 12px;
+  box-shadow: 0 0 30px #100c06b3;
+}
+
+.map-stratagem img {
+  display: block;
+  width: min(32vw, 280px);
+  min-width: min(160px, 60vw);
+  max-height: 190px;
+  object-fit: cover;
+  animation: stratagem-reveal 700ms ease-out both;
+}
+
+.stratagem-seal {
+  display: grid;
+  width: 64px;
+  height: 76px;
+  place-items: center;
+  background: #63372a;
+  font: bold 28px serif;
+  animation: stratagem-reveal 320ms ease-out both;
+}
+
+.stratagem-impact-layer {
+  pointer-events: none;
+}
+
+.stratagem-impact {
+  color: #96edaa;
+}
+
+.stratagem-impact.loss {
+  color: #ffb58c;
+}
+
+.stratagem-impact circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stratagem-ring 950ms ease-out both;
+}
+
+.stratagem-impact text {
+  fill: currentColor;
+  stroke: #241c13;
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-size: 31px;
+  font-weight: 900;
+  text-anchor: middle;
+  animation: stratagem-delta 1000ms ease-out both;
+}
+
+@keyframes stratagem-reveal {
+  from { opacity: 0; transform: perspective(500px) rotateY(-65deg) scale(.92); }
+  to { opacity: 1; transform: perspective(500px) rotateY(0) scale(1); }
+}
+
+@keyframes stratagem-ring {
+  from { opacity: 1; transform: scale(.86); }
+  to { opacity: 0; transform: scale(1.42); }
+}
+
+@keyframes stratagem-delta {
+  0% { opacity: 0; transform: translateY(8px); }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-20px); }
 }
 
 .panel-city-heading {
@@ -1803,6 +1872,11 @@ button:disabled {
 
   .moving-troop {
     transform: translate(var(--to-x), var(--to-y));
+    animation: none;
+  }
+
+  .stratagem-impact circle,
+  .stratagem-impact text {
     animation: none;
   }
 }

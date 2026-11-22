@@ -256,6 +256,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
   const [troops, setTroops] = useState(1);
   const [notice, setNotice] = useState('你的城市已经完成本回合自动增兵。');
   const [stratagem, setStratagem] = useState(null);
+  const [stratagemPlayback, setStratagemPlayback] = useState(null);
   const [busy, setBusy] = useState(false);
   const [playback, setPlayback] = useState(null);
   const [reinforcingFaction, setReinforcingFaction] = useState(null);
@@ -263,6 +264,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
   const skipPlaybackRef = useRef(false);
   const reducedMotionRef = useRef(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const commandScrollRef = useRef(null);
+  const mapRegionRef = useRef(null);
 
   const selectedCity = game.cities[selectedCityId];
   const legalTargetCities = useMemo(
@@ -376,6 +378,9 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
       const result = actionMode === 'attack' ? attack(game, actionCommand) : transfer(game, actionCommand);
       await playAction(game, result, actionMode, actionCommand, 'player');
       setSelectedCityId(actionCommand.targetCityId);
+      if (result.state.status === 'playing' && !canUseAction(result.state, 'attack')) {
+        await playOpponentTurns(result.state);
+      }
     } catch (error) {
       showError(error);
     } finally {
@@ -384,24 +389,77 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
     }
   }
 
-  function drawPlayerStratagem() {
-    if (!canDraw) return;
-    const result = drawStratagem(game, selectedCityId);
-    clearCommand(true);
+  async function playStratagem(before, result, actor) {
+    const faction = before.turnFaction;
+    const effect = { faction, card: result.card, detail: result.detail };
+    const allowSkip = actor === 'ai';
+    const reducedMotion = reducedMotionRef.current;
+    const wait = (normal, reduced) => waitForPlayback(reducedMotion ? reduced : normal, allowSkip);
+    const deltas = Object.fromEntries(Object.values(result.state.cities)
+      .map((city) => [city.id, city.troops - before.cities[city.id].troops])
+      .filter(([, change]) => change !== 0));
+
+    if (!(allowSkip && skipPlaybackRef.current)) {
+      const region = mapRegionRef.current;
+      if (region && region.getBoundingClientRect().bottom < 170) {
+        region.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      setStratagemPlayback({ phase: 'sealed', faction });
+      await wait(550, 160);
+      if (!(allowSkip && skipPlaybackRef.current)) {
+        setStratagemPlayback({ ...effect, phase: 'reveal' });
+        await wait(850, 260);
+      }
+    }
+
     setGame(result.state);
-    setStratagem({ card: result.card, detail: result.detail, faction: game.playerFaction });
-    setNotice('本回合常规行动已结束。');
+    if (!(allowSkip && skipPlaybackRef.current)) {
+      setStratagem(effect);
+      setStratagemPlayback({ ...effect, phase: 'impact', deltas });
+      await wait(1100, 330);
+    }
+    setStratagemPlayback(null);
+    setStratagem(null);
+  }
+
+  async function drawPlayerStratagem() {
+    if (!canDraw) return;
+    setBusy(true);
+    clearCommand(true);
+    try {
+      const result = drawStratagem(game, selectedCityId);
+      await playStratagem(game, result, 'player');
+      if (result.state.stratagemAttackAvailable) {
+        setNotice('可用锦囊额外进攻 1 次。');
+      } else {
+        await playOpponentTurns(result.state);
+      }
+    } catch (error) {
+      showError(error);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function endPlayerTurn() {
     if (busy || game.status !== 'playing') return;
-    skipPlaybackRef.current = false;
     setBusy(true);
+    try {
+      await playOpponentTurns(game);
+    } catch (error) {
+      showError(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function playOpponentTurns(start) {
+    skipPlaybackRef.current = false;
     clearCommand(false);
     setStratagem(null);
     setNotice('电脑势力正在行动…');
     try {
-      const next = await runAiRoundUntilPlayer(game, async (event) => {
+      const next = await runAiRoundUntilPlayer(start, async (event) => {
         if (event.type === 'turn-start') {
           setStratagem(null);
           setGame(event.state);
@@ -417,10 +475,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
           return;
         }
         if (event.type === 'stratagem') {
-          setGame(event.state);
-          setStratagem({ card: event.card, detail: event.detail, faction: event.faction });
-          setNotice(`${FACTIONS[event.faction].name}使用了锦囊。`);
-          await waitForPlayback(reducedMotionRef.current ? 150 : 1200, true);
+          await playStratagem(event.beforeState, event, 'ai');
           return;
         }
         setStratagem(null);
@@ -439,14 +494,11 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
         ?? Object.values(next.cities).find((city) => city.owner === next.playerFaction);
       if (home) setSelectedCityId(home.id);
       setNotice(next.status === 'playing' ? `第 ${next.round} 轮开始，你的城市已经自动增兵。` : '战局已经分出胜负。');
-    } catch (error) {
-      showError(error);
     } finally {
       setPlayback(null);
       setReinforcingFaction(null);
       setReinforcingCityIds([]);
       skipPlaybackRef.current = false;
-      setBusy(false);
     }
   }
 
@@ -489,7 +541,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
     ),
     h(
       'section',
-      { className: 'map-region' },
+      { className: 'map-region', ref: mapRegionRef },
       h(StrategyMap, {
         state: game,
         selectedCityId,
@@ -498,6 +550,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
         activeRoute: targetCityId ? [selectedCityId, targetCityId] : null,
         cityCount,
         playback,
+        stratagemPlayback,
         reinforcingFaction,
         reinforcingCityIds,
         interactionLocked: busy,
@@ -573,12 +626,9 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
       ),
       h('div', { className: 'command-footer' },
         h('div', { className: 'stratagem-feedback', role: 'status', 'aria-live': 'polite' },
-          stratagem && h('div', { className: 'stratagem-result', 'data-testid': 'stratagem-result', 'data-card': stratagem.card.id },
-            h('img', { src: `./assets/stratagem-${stratagem.card.id}.webp`, alt: '' }),
-            h('div', null,
-              h('strong', null, `${FACTIONS[stratagem.faction].short} · ${stratagem.card.title}`),
-              h('p', null, stratagem.detail),
-            ),
+          stratagem && h('p', { className: 'stratagem-result', 'data-testid': 'stratagem-result' },
+            h('strong', null, `${FACTIONS[stratagem.faction].short} · ${stratagem.card.title}`),
+            '　', stratagem.detail,
           ),
         ),
         busy && game.turnFaction !== game.playerFaction
@@ -606,7 +656,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
             }, busy ? '行动演出中…' : '结束回合'),
           ),
         !busy && !game.stratagemUsed?.[game.playerFaction] && h('p', { id: 'stratagem-hint', className: 'stratagem-hint' },
-          canDraw ? '抽后立即结算，并结束常规行动。' : '少于 3 城或总兵力少于 10 时可抽。',
+          canDraw ? '抽取后结束本回合的常规行动。' : '须有剩余行动，且少于 3 城或总兵力少于 10。',
         ),
       ),
     ),

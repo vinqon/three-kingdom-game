@@ -22,6 +22,7 @@ export interface AiActionEvent {
 export interface AiStratagemEvent extends StratagemResult {
   type: 'stratagem';
   faction: FactionId;
+  beforeState: GameState;
 }
 
 export type AiRoundEvent = AiTurnStartEvent | AiActionEvent | AiStratagemEvent;
@@ -69,9 +70,10 @@ export async function runAiRoundUntilPlayer(
       const favorableAttack = decision?.mode === 'attack' &&
         decision.troops > next.cities[decision.targetCityId].troops;
       if (!favorableAttack && canDrawStratagem(next)) {
-        const result = drawStratagem(next, undefined, random);
+        const beforeState = next;
+        const result = drawStratagem(beforeState, undefined, random);
         next = result.state;
-        await observer({ type: 'stratagem', faction: actingFaction, ...result });
+        await observer({ type: 'stratagem', faction: actingFaction, beforeState, ...result });
         continue;
       }
       if (!decision) break;

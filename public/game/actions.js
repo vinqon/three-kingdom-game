@@ -45,7 +45,7 @@ function troopTotal(cities) {
     return cities.reduce((total, city)=>total + city.troops, 0);
 }
 export function canDrawStratagem(state) {
-    if (state.status !== 'playing' || state.stratagemUsed?.[state.turnFaction]) return false;
+    if (state.status !== 'playing' || state.actionsRemaining < 1 || state.stratagemUsed?.[state.turnFaction]) return false;
     const owned = Object.values(state.cities).filter((city)=>city.owner === state.turnFaction);
     return owned.length > 0 && (owned.length < 3 || troopTotal(owned) < 10);
 }

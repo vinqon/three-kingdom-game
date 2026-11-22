@@ -40,7 +40,7 @@ describe('lightweight browser game contract', () => {
     assert.match(appSource, /`opening-\$\{opening\.id\}`/);
     assert.match(appSource, /`opponent-\$\{opponent\.id\}`/);
     assert.match(appSource, /createLiteScenario\(initialFaction,\s*cityCount,\s*opening\)/);
-    assert.match(appSource, /runAiRoundUntilPlayer\(game,[\s\S]*aiLevel/);
+    assert.match(appSource, /runAiRoundUntilPlayer\(start,[\s\S]*aiLevel/);
     assert.match(appSource, /wei:|shu:|wu:/);
     assert.match(mapSource, /['"]game-map['"]/);
     assert.match(mapSource, /`city-\$\{city\.id\}`/);
@@ -141,6 +141,9 @@ describe('lightweight browser game contract', () => {
     const footer = appSource.slice(appSource.indexOf("className: 'command-footer'"));
     assert.match(footer, /['"]draw-stratagem['"][\s\S]*?['"]end-turn['"]/);
     assert.match(footer, /['"]stratagem-result['"]/);
+    assert.match(mapSource, /['"]map-stratagem['"]/);
+    assert.match(mapSource, /stratagem-impact-layer/);
+    assert.doesNotMatch(footer, /stratagem-\$\{/);
     for (const card of ['reinforcements', 'fire', 'last-stand']) {
       assert.ok((await stat(new URL(`../public/assets/stratagem-${card}.webp`, import.meta.url))).size > 1000);
     }

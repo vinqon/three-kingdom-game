@@ -14,10 +14,15 @@ function weakPosition(faction: FactionId = 'shu') {
   return state;
 }
 
-test('uses live strict thresholds and allows drawing even after regular actions are spent', () => {
+test('uses live strict thresholds and requires a remaining regular action', () => {
   assert.equal(typeof actions.canDrawStratagem, 'function');
   const state = weakPosition();
   state.actionsRemaining = 0;
+  assert.equal(actions.canDrawStratagem(state), false);
+  state.stratagemAttackAvailable = true;
+  assert.throws(() => actions.drawStratagem(state), /STRATAGEM_UNAVAILABLE/);
+  state.stratagemAttackAvailable = false;
+  state.actionsRemaining = 1;
   assert.equal(actions.canDrawStratagem(state), true);
   state.cities.chengdu.troops += 2;
   assert.equal(actions.canDrawStratagem(state), false);

@@ -28,6 +28,7 @@ export function StrategyMap({
   activeRoute,
   cityCount,
   playback,
+  stratagemPlayback,
   reinforcingFaction,
   reinforcingCityIds = [],
   interactionLocked = false,
@@ -50,6 +51,7 @@ export function StrategyMap({
         ? `增援完成 · ${playback.afterTargetTroops}兵`
         : '';
   const reinforcing = new Set(reinforcingCityIds);
+  const stratagemImpact = stratagemPlayback?.phase === 'impact';
 
   return h(
     'div',
@@ -61,6 +63,21 @@ export function StrategyMap({
         reinforcingFaction ? 'reinforcement-active' : '',
       ].filter(Boolean).join(' '),
     },
+    stratagemPlayback && !stratagemImpact && h(
+      'div',
+      {
+        key: stratagemPlayback.phase,
+        className: `map-stratagem ${stratagemPlayback.phase}`,
+        role: 'status',
+        'aria-live': 'polite',
+        'data-testid': 'map-stratagem',
+        'data-phase': stratagemPlayback.phase,
+      },
+      stratagemPlayback.card
+        ? h('img', { src: `./assets/stratagem-${stratagemPlayback.card.id}.webp`, alt: '' })
+        : h('span', { className: 'stratagem-seal', 'aria-hidden': 'true' }, '囊'),
+      h('strong', null, `${FACTION_MARKS[stratagemPlayback.faction]}军 · ${stratagemPlayback.card?.title ?? '锦囊待启'}`),
+    ),
     reinforcingFaction && !playback && h(
       'div',
       {
@@ -201,6 +218,20 @@ export function StrategyMap({
         },
         h('circle', { r: 28 }),
         h('text', { x: 0, y: 8 }, playback.command.troops),
+      ),
+      stratagemImpact && h('g', { className: 'stratagem-impact-layer', 'aria-hidden': 'true' },
+        ...Object.entries(stratagemPlayback.deltas).map(([id, change]) => {
+          const { x, y } = state.cities[id].position;
+          return h('g', {
+            key: id,
+            transform: `translate(${x} ${y})`,
+            className: `stratagem-impact ${change > 0 ? 'gain' : 'loss'}`,
+            'data-testid': `stratagem-impact-${id}`,
+          },
+          h('circle', { r: 38 }),
+          h('text', { x: 0, y: -43 }, change > 0 ? `+${change}` : `−${Math.abs(change)}`),
+          );
+        }),
       ),
     ),
     h(

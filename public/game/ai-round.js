@@ -20,11 +20,13 @@ export async function runAiRoundUntilPlayer(state, observer = ()=>{}, aiLevel = 
             const decision = next.stratagemAttackAvailable ? chooseStratagemAttack(next) : next.actionsRemaining > 0 ? chooseAiActionForLevel(next, aiLevel) : undefined;
             const favorableAttack = decision?.mode === 'attack' && decision.troops > next.cities[decision.targetCityId].troops;
             if (!favorableAttack && canDrawStratagem(next)) {
-                const result = drawStratagem(next, undefined, random);
+                const beforeState = next;
+                const result = drawStratagem(beforeState, undefined, random);
                 next = result.state;
                 await observer({
                     type: 'stratagem',
                     faction: actingFaction,
+                    beforeState,
                     ...result
                 });
                 continue;
