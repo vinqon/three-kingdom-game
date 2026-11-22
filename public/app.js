@@ -21,6 +21,8 @@ import { createLiteScenario } from './game/scenario.js';
 import { StrategyMap } from './map-canvas.js';
 
 const h = React.createElement;
+const STRATAGEM_FLIP_MS = 1250;
+const STRATAGEM_HOLD_MS = 850;
 
 const FACTIONS = {
   wei: { name: '曹魏', short: '魏', capital: '许昌', color: '#4f7cad', trait: '北方纵深，路线四通八达' },
@@ -404,11 +406,11 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
       if (region && region.getBoundingClientRect().bottom < 170) {
         region.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
-      setStratagemPlayback({ phase: 'sealed', faction });
+      setStratagemPlayback({ ...effect, phase: 'sealed', flipDurationMs: STRATAGEM_FLIP_MS });
       await wait(550, 160);
       if (!(allowSkip && skipPlaybackRef.current)) {
-        setStratagemPlayback({ ...effect, phase: 'reveal' });
-        await wait(850, 260);
+        setStratagemPlayback({ ...effect, phase: 'reveal', flipDurationMs: STRATAGEM_FLIP_MS });
+        await wait(STRATAGEM_FLIP_MS + STRATAGEM_HOLD_MS, 260);
       }
     }
 

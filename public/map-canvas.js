@@ -52,6 +52,8 @@ export function StrategyMap({
         : '';
   const reinforcing = new Set(reinforcingCityIds);
   const stratagemImpact = stratagemPlayback?.phase === 'impact';
+  const stratagemTitle = stratagemPlayback?.phase === 'reveal'
+    ? stratagemPlayback.card.title : '锦囊待启';
 
   return h(
     'div',
@@ -66,17 +68,31 @@ export function StrategyMap({
     stratagemPlayback && !stratagemImpact && h(
       'div',
       {
-        key: stratagemPlayback.phase,
         className: `map-stratagem ${stratagemPlayback.phase}`,
         role: 'status',
         'aria-live': 'polite',
         'data-testid': 'map-stratagem',
         'data-phase': stratagemPlayback.phase,
       },
-      stratagemPlayback.card
-        ? h('img', { src: `./assets/stratagem-${stratagemPlayback.card.id}.webp`, alt: '' })
-        : h('span', { className: 'stratagem-seal', 'aria-hidden': 'true' }, '囊'),
-      h('strong', null, `${FACTION_MARKS[stratagemPlayback.faction]}军 · ${stratagemPlayback.card?.title ?? '锦囊待启'}`),
+      h('div', {
+        className: 'stratagem-card',
+        'aria-hidden': 'true',
+        style: { '--stratagem-flip-duration': `${stratagemPlayback.flipDurationMs}ms` },
+      },
+        h('div', { className: 'stratagem-card-face stratagem-card-back' },
+          h('span', { className: 'stratagem-seal' }, '囊'),
+        ),
+        h('div', { className: 'stratagem-card-face stratagem-card-front' },
+          h('img', {
+            src: `./assets/stratagem-${stratagemPlayback.card.id}.webp`,
+            alt: '',
+          }),
+          h('strong', null, stratagemPlayback.card.title),
+        ),
+      ),
+      h('span', { className: 'stratagem-announcement' },
+        `${FACTION_MARKS[stratagemPlayback.faction]}军 · ${stratagemTitle}`,
+      ),
     ),
     reinforcingFaction && !playback && h(
       'div',
