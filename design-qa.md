@@ -1,5 +1,9 @@
 # Design QA
 
+## 锦囊界面验收
+
+本地 Chrome 在 1280×850、390×844 和 844×390 三个视口通过锦囊交互检查。使用固定测试战局验证「抽锦囊」与「结束回合」并排、火烧连营当场更新兵力、插画载入、调兵锁定，以及额外进攻一次后行动结束。普通开局另验证锦囊按钮处于禁用状态。这项记录覆盖锦囊功能，下面保留初版全局视觉对照记录。
+
 - Source visual truth: `.superpowers/brainstorm/99603-1784365241/content/web-layout.html`
 - Implementation: `http://127.0.0.1:4173/`
 - Intended desktop viewport: 1440 × 900

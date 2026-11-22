@@ -137,6 +137,15 @@ describe('lightweight browser game contract', () => {
     assert.doesNotMatch(styles, /\.end-turn-button\s*{[^}]*position:\s*absolute/s);
   });
 
+  it('renders the draw control beside end turn and ships all three card illustrations', async () => {
+    const footer = appSource.slice(appSource.indexOf("className: 'command-footer'"));
+    assert.match(footer, /['"]draw-stratagem['"][\s\S]*?['"]end-turn['"]/);
+    assert.match(footer, /['"]stratagem-result['"]/);
+    for (const card of ['reinforcements', 'fire', 'last-stand']) {
+      assert.ok((await stat(new URL(`../public/assets/stratagem-${card}.webp`, import.meta.url))).size > 1000);
+    }
+  });
+
   it('declares installable app icons for saved desktop apps', async () => {
     assert.match(html, /rel="manifest"/);
     assert.match(html, /apple-touch-icon/);

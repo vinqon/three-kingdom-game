@@ -136,6 +136,10 @@ export function chooseAiActionForLevel(state: GameState, level: AiLevel): AiDeci
   return level === 'expert' ? chooseExpertAiAction(state) : chooseAiAction(state);
 }
 
+export function chooseStratagemAttack(state: GameState): AiDecision | undefined {
+  return winningAttacks(state).sort((a, b) => attackScore(state, b) - attackScore(state, a))[0];
+}
+
 export function runAiTurn(state: GameState, level: AiLevel = 'normal'): { state: GameState; events: GameLogEntry[] } {
   let next = structuredClone(state);
   const initialLogLength = next.log.length;

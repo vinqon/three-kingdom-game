@@ -26,7 +26,7 @@ export interface GameLogEntry {
   id: string;
   message: string;
   faction: FactionId;
-  type: 'reinforce' | 'transfer' | 'attack' | 'system';
+  type: 'reinforce' | 'transfer' | 'attack' | 'system' | 'stratagem';
 }
 
 export interface GameState {
@@ -35,6 +35,8 @@ export interface GameState {
   turnFaction: FactionId;
   playerFaction: FactionId;
   actionsRemaining: number;
+  stratagemUsed?: Partial<Record<FactionId, boolean>>;
+  stratagemAttackAvailable?: boolean;
   cities: Record<string, CityState>;
   status: GameStatus;
   winner?: FactionId;

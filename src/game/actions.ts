@@ -6,6 +6,7 @@ import {
   type CityState,
   type FactionId,
   type GameState,
+  type GameLogEntry,
   type MoveCommand,
 } from './types.ts';
 
@@ -23,7 +24,7 @@ function appendLog(
   state: GameState,
   message: string,
   faction: FactionId,
-  type: 'reinforce' | 'transfer' | 'attack' | 'system',
+  type: GameLogEntry['type'],
 ): void {
   state.log.push({
     id: `log-${state.log.length + 1}`,
@@ -57,7 +58,90 @@ export function reinforceFaction(state: GameState, faction: FactionId): GameStat
 export function beginFactionTurn(state: GameState): GameState {
   const next = reinforceFaction(state, state.turnFaction);
   next.actionsRemaining = 2;
+  next.stratagemAttackAvailable = false;
   return next;
+}
+
+function troopTotal(cities: CityState[]): number {
+  return cities.reduce((total, city) => total + city.troops, 0);
+}
+
+export function canDrawStratagem(state: GameState): boolean {
+  if (state.status !== 'playing' || state.stratagemUsed?.[state.turnFaction]) return false;
+  const owned = Object.values(state.cities).filter((city) => city.owner === state.turnFaction);
+  return owned.length > 0 && (owned.length < 3 || troopTotal(owned) < 10);
+}
+
+export function canUseAction(state: GameState, mode: ActionMode): boolean {
+  return state.status === 'playing' &&
+    (state.actionsRemaining > 0 || (mode === 'attack' && state.stratagemAttackAvailable === true));
+}
+
+const STRATAGEMS = [
+  { id: 'reinforcements', title: '天降援军' },
+  { id: 'fire', title: '火烧连营' },
+  { id: 'last-stand', title: '绝地反击' },
+] as const;
+
+export interface StratagemResult extends ActionResult {
+  card: (typeof STRATAGEMS)[number];
+  detail: string;
+}
+
+export function drawStratagem(state: GameState, selectedCityId?: string, random = Math.random): StratagemResult {
+  if (!canDrawStratagem(state)) throw new GameRuleError('STRATAGEM_UNAVAILABLE');
+  const next = cloneState(state);
+  const faction = next.turnFaction;
+  const owned = Object.values(next.cities).filter((city) => city.owner === faction);
+  const frontline = new Set(owned.flatMap((city) => city.adjacentCityIds)
+    .map((id) => next.cities[id]).filter((city) => city.owner !== faction));
+  const isFrontline = (city: CityState) => city.adjacentCityIds.some((id) => frontline.has(next.cities[id]));
+  const preferred = (city: CityState) => Number(city.capitalOf === faction) + Number(isFrontline(city));
+  owned.sort((a, b) => preferred(b) - preferred(a) || a.troops - b.troops);
+  const selected = selectedCityId ? next.cities[selectedCityId] : undefined;
+  const home = selected?.owner === faction ? selected : owned[0];
+
+  next.stratagemUsed = { ...next.stratagemUsed, [faction]: true };
+  next.actionsRemaining = 0;
+  next.stratagemAttackAvailable = false;
+  let detail: string;
+  const card = STRATAGEMS[Math.floor(random() * STRATAGEMS.length)];
+  if (card.id === 'reinforcements') {
+    home.troops += 5;
+    detail = `${home.name}增加 5 兵。`;
+  } else if (card.id === 'fire') {
+    const enemies = [...frontline].filter((city) => city.troops > 1);
+    const losses = (enemy: FactionId) => enemies.reduce(
+      (total, city) => total + (city.owner === enemy ? Math.floor(city.troops / 2) : 0), 0,
+    );
+    const targetFaction = selected && frontline.has(selected) && losses(selected.owner) > 0
+      ? selected.owner
+      : [...new Set(enemies.map((city) => city.owner))].sort((a, b) => losses(b) - losses(a))[0];
+    const changes = enemies.filter((city) => city.owner === targetFaction).map((city) => {
+      const before = city.troops;
+      city.troops = Math.ceil(before / 2);
+      return `${city.name} ${before} → ${city.troops} 兵`;
+    });
+    if (changes.length === 0) {
+      home.troops += 3;
+      changes.push(`${home.name}增加 3 兵`);
+    }
+    next.stratagemAttackAvailable = true;
+    detail = `${changes.join('、')}。本回合可额外进攻 1 次。`;
+  } else {
+    const bonus = Math.max(3, 15 - troopTotal(owned));
+    const allocations = new Map<CityState, number>();
+    for (let i = 0; i < bonus; i += 1) {
+      const city = owned[i % owned.length];
+      city.troops += 1;
+      allocations.set(city, (allocations.get(city) ?? 0) + 1);
+    }
+    const changes = [...allocations].map(([city, troops]) => `${city.name} +${troops}`);
+    detail = `共增加 ${bonus} 兵（${changes.join('、')}）。`;
+  }
+  const message = `${FACTION_NAMES[faction]}军启用「${card.title}」，${detail}`;
+  appendLog(next, message, faction, 'stratagem');
+  return { state: next, message, card, detail };
 }
 
 export function legalTargets(
@@ -80,7 +164,7 @@ function validateMove(
   mode: ActionMode,
 ): { origin: CityState; target: CityState } {
   if (state.status !== 'playing') throw new GameRuleError('GAME_OVER');
-  if (state.actionsRemaining < 1) throw new GameRuleError('NO_ACTIONS_REMAINING');
+  if (!canUseAction(state, mode)) throw new GameRuleError('NO_ACTIONS_REMAINING');
   const origin = cityOrThrow(state, command.originCityId);
   const target = cityOrThrow(state, command.targetCityId);
   if (origin.owner !== state.turnFaction) throw new GameRuleError('CITY_NOT_OWNED');
@@ -126,7 +210,8 @@ export function attack(state: GameState, command: MoveCommand): ActionResult {
     message = `${origin.name}出兵${command.troops}进攻${target.name}失败，守军剩${remaining}兵。`;
   }
 
-  next.actionsRemaining -= 1;
+  if (next.actionsRemaining > 0) next.actionsRemaining -= 1;
+  else next.stratagemAttackAvailable = false;
   appendLog(next, message, origin.owner, 'attack');
   return { state: evaluateStatus(next), message };
 }

@@ -1,5 +1,5 @@
-import { attack, endFactionTurn, transfer } from './actions.ts';
-import { chooseAiActionForLevel, type AiDecision, type AiLevel } from './ai.ts';
+import { attack, canDrawStratagem, drawStratagem, endFactionTurn, transfer, type StratagemResult } from './actions.ts';
+import { chooseAiActionForLevel, chooseStratagemAttack, type AiDecision, type AiLevel } from './ai.ts';
 import type { FactionId, GameState } from './types.ts';
 
 export interface AiTurnStartEvent {
@@ -19,7 +19,12 @@ export interface AiActionEvent {
   message: string;
 }
 
-export type AiRoundEvent = AiTurnStartEvent | AiActionEvent;
+export interface AiStratagemEvent extends StratagemResult {
+  type: 'stratagem';
+  faction: FactionId;
+}
+
+export type AiRoundEvent = AiTurnStartEvent | AiActionEvent | AiStratagemEvent;
 
 export type AiRoundObserver = (event: AiRoundEvent) => void | Promise<void>;
 
@@ -41,6 +46,7 @@ export async function runAiRoundUntilPlayer(
   state: GameState,
   observer: AiRoundObserver = () => {},
   aiLevel: AiLevel = 'normal',
+  random = Math.random,
 ): Promise<GameState> {
   let beforeTurn = state;
   let next = endFactionTurn(state);
@@ -56,9 +62,18 @@ export async function runAiRoundUntilPlayer(
       reinforcedCityIds: reinforcedCityIds(beforeTurn, next, actingFaction),
     });
 
-    let actionGuard = 0;
-    while (next.status === 'playing' && next.actionsRemaining > 0 && actionGuard < 2) {
-      const decision = chooseAiActionForLevel(next, aiLevel);
+    while (next.status === 'playing') {
+      const decision = next.stratagemAttackAvailable
+        ? chooseStratagemAttack(next)
+        : next.actionsRemaining > 0 ? chooseAiActionForLevel(next, aiLevel) : undefined;
+      const favorableAttack = decision?.mode === 'attack' &&
+        decision.troops > next.cities[decision.targetCityId].troops;
+      if (!favorableAttack && canDrawStratagem(next)) {
+        const result = drawStratagem(next, undefined, random);
+        next = result.state;
+        await observer({ type: 'stratagem', faction: actingFaction, ...result });
+        continue;
+      }
       if (!decision) break;
       const beforeState = next;
       const result = decision.mode === 'attack'
@@ -73,7 +88,6 @@ export async function runAiRoundUntilPlayer(
         decision,
         message: result.message,
       });
-      actionGuard += 1;
     }
 
     if (next.status === 'playing') {

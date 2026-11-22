@@ -925,6 +925,60 @@ button:disabled {
   box-shadow: 0 -12px 22px rgba(7, 15, 11, 0.2);
 }
 
+.command-footer-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 8px;
+}
+
+.stratagem-button {
+  min-height: 52px;
+  border: 1px solid #d6b55b;
+  border-radius: 11px;
+  background: #49361e;
+  color: #fff0c9;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stratagem-button:not(:disabled):hover {
+  background: #624725;
+}
+
+.stratagem-hint {
+  margin: 6px 0 0;
+  color: #b7c6bd;
+  font-size: 12px;
+}
+
+.stratagem-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 7px;
+  border: 1px solid #8f7040;
+  border-radius: 9px;
+  background: #28261c;
+  color: #fff0c9;
+}
+
+.stratagem-result img {
+  width: 68px;
+  height: 54px;
+  flex: none;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.stratagem-result p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .panel-city-heading {
   display: flex;
   align-items: center;

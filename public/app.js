@@ -4,6 +4,9 @@ import { createRoot } from './vendor/react-dom/esm-client-production.js';
 import {
   attack,
   beginFactionTurn,
+  canDrawStratagem,
+  canUseAction,
+  drawStratagem,
   legalTargets,
   transfer,
 } from './game/actions.js';
@@ -45,7 +48,8 @@ const OPPONENT_LEVELS = [
 const ERROR_COPY = {
   CITY_NOT_FOUND: '没有找到这座城市。',
   GAME_OVER: '本局已经结束。',
-  NO_ACTIONS_REMAINING: '本回合的两次行动已经用完。',
+  NO_ACTIONS_REMAINING: '本回合没有这类行动次数。',
+  STRATAGEM_UNAVAILABLE: '当前不能抽锦囊。',
   CITY_NOT_OWNED: '只能从当前势力控制的城市出发。',
   CITY_NOT_ADJACENT: '两座城市之间没有直接路线。',
   INVALID_TROOP_COUNT: '请输入整数兵力。',
@@ -251,6 +255,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
   const [targetCityId, setTargetCityId] = useState(null);
   const [troops, setTroops] = useState(1);
   const [notice, setNotice] = useState('你的城市已经完成本回合自动增兵。');
+  const [stratagem, setStratagem] = useState(null);
   const [busy, setBusy] = useState(false);
   const [playback, setPlayback] = useState(null);
   const [reinforcingFaction, setReinforcingFaction] = useState(null);
@@ -361,11 +366,12 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
   }
 
   async function confirmAction() {
-    if (!command) return;
+    if (!command || busy) return;
     const actionMode = mode;
     const actionCommand = { ...command };
     setBusy(true);
     clearCommand(true);
+    setStratagem(null);
     try {
       const result = actionMode === 'attack' ? attack(game, actionCommand) : transfer(game, actionCommand);
       await playAction(game, result, actionMode, actionCommand, 'player');
@@ -378,15 +384,26 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
     }
   }
 
+  function drawPlayerStratagem() {
+    if (!canDraw) return;
+    const result = drawStratagem(game, selectedCityId);
+    clearCommand(true);
+    setGame(result.state);
+    setStratagem({ card: result.card, detail: result.detail, faction: game.playerFaction });
+    setNotice('本回合常规行动已结束。');
+  }
+
   async function endPlayerTurn() {
     if (busy || game.status !== 'playing') return;
     skipPlaybackRef.current = false;
     setBusy(true);
     clearCommand(false);
+    setStratagem(null);
     setNotice('电脑势力正在行动…');
     try {
       const next = await runAiRoundUntilPlayer(game, async (event) => {
         if (event.type === 'turn-start') {
+          setStratagem(null);
           setGame(event.state);
           setReinforcingFaction(event.faction);
           setReinforcingCityIds(event.reinforcedCityIds);
@@ -399,6 +416,14 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
           setReinforcingCityIds([]);
           return;
         }
+        if (event.type === 'stratagem') {
+          setGame(event.state);
+          setStratagem({ card: event.card, detail: event.detail, faction: event.faction });
+          setNotice(`${FACTIONS[event.faction].name}使用了锦囊。`);
+          await waitForPlayback(reducedMotionRef.current ? 150 : 1200, true);
+          return;
+        }
+        setStratagem(null);
         setSelectedCityId(event.decision.targetCityId);
         await playAction(
           event.beforeState,
@@ -409,6 +434,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
         );
       }, aiLevel);
       setGame(next);
+      setStratagem(null);
       const home = Object.values(next.cities).find((city) => city.capitalOf === next.playerFaction && city.owner === next.playerFaction)
         ?? Object.values(next.cities).find((city) => city.owner === next.playerFaction);
       if (home) setSelectedCityId(home.id);
@@ -424,10 +450,12 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
     }
   }
 
-  const canAct = !busy
+  const playerTurn = !busy
     && game.status === 'playing'
-    && game.turnFaction === game.playerFaction
-    && game.actionsRemaining > 0
+    && game.turnFaction === game.playerFaction;
+  const canDraw = playerTurn && canDrawStratagem(game);
+  const canAct = playerTurn
+    && canUseAction(game, 'attack')
     && selectedCity?.owner === game.playerFaction
     && selectedCity.troops > 1;
   const transferCount = selectedCity ? legalTargets(game, selectedCity.id, 'transfer').length : 0;
@@ -444,7 +472,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
       h('div', { className: 'turn-info' },
         h('span', null, h('small', null, '轮次'), h('b', null, game.round)),
         h('span', null, h('small', null, '当前'), h('b', null, FACTIONS[game.turnFaction].name)),
-        h('span', null, h('small', null, '行动'), h('b', null, game.actionsRemaining)),
+        h('span', null, h('small', null, '行动'), h('b', null, game.stratagemAttackAvailable ? '锦囊 +1' : game.actionsRemaining)),
       ),
       h('button', { className: 'top-restart', 'data-testid': 'restart-game', disabled: busy, onClick: onExit }, '重新开始'),
     ),
@@ -489,7 +517,9 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
           selectedCity && h('span', { className: `owner-token faction-${selectedCity.owner}` }, FACTIONS[selectedCity.owner].short),
         ),
         selectedCity && h('div', { className: 'troop-panel' }, h('span', null, '当前兵力'), h('b', null, selectedCity.troops), h('small', null, selectedCity.capitalOf ? '自动增长至 8' : '自动增长至 6')),
-        h('div', { className: 'action-badge' }, `本回合还可行动 ${game.actionsRemaining} 次`),
+        h('div', { className: 'action-badge' }, game.stratagemAttackAvailable
+          ? '锦囊额外进攻 1 次'
+          : `本回合还可行动 ${game.actionsRemaining} 次`),
         canAct
           ? h(
               React.Fragment,
@@ -498,7 +528,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
                 h('button', {
                   className: `mode-button${mode === 'transfer' ? ' active' : ''}`,
                   'data-testid': 'mode-transfer',
-                  disabled: transferCount === 0,
+                  disabled: !canUseAction(game, 'transfer') || transferCount === 0,
                   onClick: () => chooseMode('transfer'),
                 }, h('strong', null, '调兵'), h('small', null, `${transferCount} 个邻城可选`)),
                 h('button', {
@@ -531,7 +561,7 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
               command && h(ActionPreview, { state: game, command, mode, onConfirm: confirmAction, onCancel: () => clearCommand(true) }),
             )
           : h('p', { className: 'panel-hint' },
-              busy ? (game.turnFaction === game.playerFaction ? '正在播放你的行动。' : '电脑正在行动，请留意地图。') : selectedCity?.owner !== game.playerFaction ? '敌方城市仅供查看，请选择自己的城市。' : game.actionsRemaining === 0 ? '两次行动已用完，可以结束回合。' : '这座城市只有 1 兵，无法出发。',
+              busy ? (game.turnFaction === game.playerFaction ? '正在播放你的行动。' : '电脑正在行动，请留意地图。') : selectedCity?.owner !== game.playerFaction ? '敌方城市仅供查看，请选择自己的城市。' : !canUseAction(game, 'attack') ? '本回合行动已用完。' : '这座城市只有 1 兵，无法出发。',
             ),
         h('div', { className: 'notice-box', role: 'status', 'aria-live': 'polite' }, notice),
         h('section', { className: 'war-log', 'aria-label': '近期战报', 'aria-live': 'polite', 'aria-atomic': 'false' },
@@ -542,6 +572,15 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
         ),
       ),
       h('div', { className: 'command-footer' },
+        h('div', { className: 'stratagem-feedback', role: 'status', 'aria-live': 'polite' },
+          stratagem && h('div', { className: 'stratagem-result', 'data-testid': 'stratagem-result', 'data-card': stratagem.card.id },
+            h('img', { src: `./assets/stratagem-${stratagem.card.id}.webp`, alt: '' }),
+            h('div', null,
+              h('strong', null, `${FACTIONS[stratagem.faction].short} · ${stratagem.card.title}`),
+              h('p', null, stratagem.detail),
+            ),
+          ),
+        ),
         busy && game.turnFaction !== game.playerFaction
           ? h('button', {
               className: 'end-turn-button skip-playback-button',
@@ -551,12 +590,24 @@ function GameApp({ initialFaction, cityCount, opening, aiLevel, onExit }) {
                 setNotice('正在跳过电脑演出…');
               },
             }, '跳过演出')
-          : h('button', {
+          : h('div', { className: 'command-footer-actions' },
+            h('button', {
+              className: 'stratagem-button',
+              'data-testid': 'draw-stratagem',
+              disabled: !canDraw,
+              'aria-describedby': !busy && !game.stratagemUsed?.[game.playerFaction] ? 'stratagem-hint' : undefined,
+              onClick: drawPlayerStratagem,
+            }, game.stratagemUsed?.[game.playerFaction] ? '锦囊已用' : '抽锦囊'),
+            h('button', {
               className: 'end-turn-button',
               'data-testid': 'end-turn',
               disabled: busy || game.status !== 'playing',
               onClick: endPlayerTurn,
             }, busy ? '行动演出中…' : '结束回合'),
+          ),
+        !busy && !game.stratagemUsed?.[game.playerFaction] && h('p', { id: 'stratagem-hint', className: 'stratagem-hint' },
+          canDraw ? '抽后立即结算，并结束常规行动。' : '少于 3 城或总兵力少于 10 时可抽。',
+        ),
       ),
     ),
     game.status !== 'playing' && !playback && h(
