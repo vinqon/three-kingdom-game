@@ -1,7 +1,7 @@
 {
-  "name": "三国·多城战局",
-  "short_name": "三国战局",
-  "description": "轻量、确定性的三国网页策略游戏。",
+  "name": "三国·山河",
+  "short_name": "三国山河",
+  "description": "自由观战的三维回合制策略游戏。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,1312 @@
+.welcome-screen {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 7vw;
+  background-color: #27332c;
+}
+.world-intro,
+.world-map {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: #a7b597;
+  isolation: isolate;
+}
+.world-intro {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.world-intro canvas,
+.world-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+.world-map canvas:active {
+  cursor: grabbing;
+}
+.welcome-veil {
+  background:
+    linear-gradient(90deg, rgba(12, 23, 25, 0.93), rgba(12, 23, 25, 0.58) 31%, transparent 73%),
+    linear-gradient(0deg, #121c20a8, transparent 33%);
+}
+.welcome-card {
+  width: min(660px, 92vw);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-align: left;
+}
+.welcome-card .eyebrow {
+  font:
+    600 16px 'Songti SC',
+    serif;
+  letter-spacing: 0.32em;
+  color: #f9d593;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.welcome-card .eyebrow:before,
+.welcome-card .eyebrow:after {
+  content: '';
+  height: 1px;
+  width: 45px;
+  background: #e1bd7a;
+}
+.welcome-card h1 {
+  white-space: nowrap;
+  font:
+    900 clamp(74px, 8.4vw, 146px)/1.1 'STKaiti',
+    'Kaiti SC',
+    'Songti SC',
+    serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 5px 26px #0006;
+}
+.welcome-card h1 span {
+  display: inline;
+  color: #f1ca83;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.welcome-lead {
+  font:
+    500 clamp(15px, 1.22vw, 20px)/1.8 'Songti SC',
+    serif;
+  margin: 22px 0 48px;
+  color: #fff3da;
+}
+.title-actions {
+  display: flex;
+  gap: 14px;
+}
+.title-actions button {
+  min-width: 0;
+  width: 170px;
+  border-radius: 4px;
+  letter-spacing: 0.12em;
+}
+.title-actions .primary-button {
+  background: linear-gradient(180deg, #b04d35, #873421);
+  border: 1px solid #e7af62;
+}
+.title-actions .secondary-button {
+  background: #17221ed4;
+  border-color: #d9bd83;
+}
+.title-rules {
+  font-size: 12px;
+  color: #e7d6b7;
+  margin-top: 21px;
+}
+.map-region {
+  padding: 0;
+  overflow: hidden;
+}
+.world-map.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100dvh;
+}
+.world-city {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #ebd2978a;
+  background: #112123ed;
+  padding: 3px 7px 3px 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  font:
+    600 13px 'PingFang SC',
+    sans-serif;
+  box-shadow: 0 3px 8px #100e094f;
+  color: #fff5dd;
+  white-space: nowrap;
+}
+.world-city[hidden],
+.labels-off .world-city {
+  display: none;
+}
+.world-city:after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  bottom: -4px;
+  background: #1a2422;
+  left: var(--pin-x, 46%);
+  transform: rotate(45deg);
+  border-right: 1px solid #e2c693;
+  border-bottom: 1px solid #e2c693;
+}
+.world-city i {
+  font:
+    700 14px 'Songti SC',
+    serif;
+  background: var(--faction-color);
+  padding: 3px;
+  border-radius: 2px;
+}
+.world-city span {
+  color: #f8d688;
+  font-variant-numeric: tabular-nums;
+}
+.world-city.chosen,
+.world-city.legal,
+.world-city:hover {
+  z-index: 2;
+  border-color: #ffda7c;
+  box-shadow:
+    0 0 0 2px #ffd3698c,
+    0 3px 14px #1e160d99;
+}
+.world-city.legal {
+  background: #79482c;
+}
+.world-city:disabled {
+  opacity: 0.68;
+}
+.world-city b {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  color: white;
+  text-shadow: 0 1px 4px #111;
+  font-size: 18px;
+}
+.camera-tools,
+.film-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.camera-tools,
+.battle-film,
+.world-news,
+.camera-guide {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #ead19880;
+  border-radius: 6px;
+  background: #112123ed;
+  color: #f6e4c3;
+  white-space: nowrap;
+  box-shadow: 0 3px 15px #12231f40;
+}
+.camera-tools {
+  bottom: 16px;
+  padding: 4px;
+}
+.camera-tools button,
+.film-buttons button {
+  padding: 0 13px;
+  height: 34px;
+  background: none;
+  font-size: 13px;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.camera-tools button:hover,
+.film-buttons button:hover {
+  background: #dfc99029;
+  color: #ffda82;
+}
+.camera-guide {
+  top: 13px;
+  pointer-events: none;
+  font-size: 11px;
+  border: none;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+  background: #122622b3;
+}
+.battle-film,
+.world-news {
+  top: 15px;
+  padding: 10px 14px;
+}
+.film-title {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.film-title strong {
+  color: #ffe3a2;
+  font:
+    700 17px 'Songti SC',
+    serif;
+}
+.film-progress {
+  height: 2px;
+  background: #fff2;
+  margin: 9px 0 4px;
+}
+.film-progress i {
+  display: block;
+  transform-origin: left;
+  height: 100%;
+  background: #ffcf75;
+}
+.film-buttons {
+  justify-content: space-between;
+}
+.film-buttons button {
+  height: 29px;
+  min-width: 53px;
+}
+.film-buttons button[data-testid='view-pause'] {
+  background: #99503a;
+  color: #fff9eb;
+}
+.officer,
+.battle-details,
+.rules-help {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #decfae;
+}
+.officer {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.officer strong {
+  color: #f3d99f;
+}
+.battle-details p {
+  margin: 4px 0;
+}
+.battle-details p:nth-child(odd) {
+  font-weight: bold;
+  color: #fff2cb;
+}
+.rules-help {
+  margin-top: 12px;
+}
+.rules-help summary,
+.replay-button {
+  cursor: pointer;
+}
+.replay-button {
+  border: 1px solid var(--line);
+  background: #17241f;
+  padding: 8px 16px;
+  margin-top: 12px;
+  border-radius: 4px;
+  color: #ebcc89;
+}
+.game-screen {
+  grid-template-rows: 62px 53px minmax(0, 1fr);
+}
+.map-warning {
+  font-size: 12px;
+}
+@media (max-width: 1000px) {
+  .camera-guide {
+    display: none;
+  }
+  .camera-tools button {
+    padding: 0 9px;
+  }
+  .world-city {
+    gap: 3px;
+    font-size: 11px;
+    padding: 2px 4px 2px 2px;
+  }
+  .world-city i {
+    font-size: 11px;
+    padding: 2px;
+  }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  .game-screen {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: 52px 38px minmax(260px, 46dvh) minmax(0, 1fr);
+  }
+  .game-screen .topbar,
+  .score-strip {
+    min-height: 0;
+  }
+  .map-region {
+    height: 100%;
+    min-height: 0;
+  }
+  .command-panel {
+    min-height: 0;
+  }
+  .command-scroll {
+    padding: 12px 16px;
+  }
+  .command-footer {
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  }
+  .command-footer button {
+    min-height: 40px;
+  }
+  .panel-city-heading h2 {
+    font-size: 24px;
+  }
+  .camera-tools {
+    bottom: 8px;
+  }
+  .world-city i {
+    display: none;
+  }
+  .world-city {
+    padding: 3px 4px;
+    gap: 3px;
+    border-left: 4px solid var(--faction-color);
+  }
+  .world-city strong {
+    font-size: 10px;
+  }
+  .battle-film {
+    top: 7px;
+  }
+  .game-screen:has(.battle-film) {
+    grid-template-rows: 52px 38px minmax(0, 1fr) 72px;
+  }
+  .game-screen:has(.battle-film) .command-scroll {
+    display: none;
+  }
+  .welcome-screen {
+    align-items: flex-end;
+    padding: 28px 6vw 12dvh;
+  }
+  .welcome-card h1 {
+    font-size: 18vw;
+  }
+  .welcome-veil {
+    background: linear-gradient(0deg, #101e21fa 0%, #101c20b5 34%, transparent 79%);
+  }
+  .welcome-card .eyebrow {
+    margin-bottom: 13px;
+  }
+  .welcome-lead {
+    margin: 12px 0 26px;
+    font-size: 14px;
+  }
+  .title-rules {
+    font-size: 11px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .game-screen {
+    height: 100dvh;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-rows: 42px 0 minmax(0, 1fr);
+  }
+  .game-screen .topbar {
+    grid-column: 1/-1;
+    min-height: 0;
+  }
+  .game-screen .score-strip,
+  .camera-guide {
+    display: none;
+  }
+  .map-region {
+    height: 100%;
+    min-height: 0;
+  }
+  .game-screen .command-panel {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  .command-scroll,
+  .command-footer {
+    padding: 7px 10px;
+  }
+  .command-footer button {
+    min-height: 35px;
+  }
+  .camera-tools {
+    bottom: 5px;
+    padding: 1px;
+  }
+  .camera-tools button {
+    height: 28px;
+  }
+  .welcome-screen {
+    padding: 5vw;
+  }
+  .welcome-card h1 {
+    font-size: 68px;
+  }
+  .welcome-lead {
+    margin: 10px 0 24px;
+  }
+  .welcome-card .eyebrow {
+    margin-bottom: 12px;
+  }
+  .title-rules {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .camera-tools button {
+    padding: 0 7px;
+  }
+  .film-buttons button {
+    padding: 0 8px;
+    min-width: 46px;
+  }
+  .film-title {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+.world-city.faction-shu {
+  --faction-color: #b34332;
+}
+.world-city.faction-wei {
+  --faction-color: #355f93;
+}
+.world-city.faction-wu {
+  --faction-color: #308361;
+}
+@media (max-width: 860px), (max-height: 540px) {
+  .game-screen .command-scroll {
+    padding: 8px 12px;
+  }
+  .panel-city-heading {
+    padding-bottom: 4px;
+    border: 0;
+  }
+  .panel-city-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-direction: row-reverse;
+  }
+  .panel-city-heading h2 {
+    font-size: 21px;
+    margin: 0;
+  }
+  .owner-token {
+    width: 27px;
+    height: 27px;
+    font-size: 15px;
+  }
+  .troop-panel {
+    margin-top: 3px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .troop-panel b {
+    font-size: 23px;
+  }
+  .troop-panel small {
+    margin: 0;
+  }
+  .officer {
+    margin: 4px 0;
+  }
+  .action-badge {
+    display: none;
+  }
+  .mode-grid {
+    margin-top: 6px;
+  }
+  .mode-button {
+    min-height: 43px;
+    padding: 5px;
+  }
+  .mode-button strong {
+    font-size: 15px;
+  }
+  .mode-button small {
+    margin-top: 1px;
+  }
+  .command-footer .stratagem-hint {
+    display: none;
+  }
+  .battle-details p {
+    margin: 0;
+  }
+  .battle-details {
+    line-height: 1.42;
+  }
+  .film-title strong {
+    font-size: 15px;
+  }
+  .world-city {
+    padding: 3px 4px;
+    gap: 3px;
+    border-left: 4px solid var(--faction-color);
+  }
+  .world-city i {
+    display: none;
+  }
+  .world-city strong {
+    font-size: 10px;
+  }
+}
+.world-intro canvas {
+  filter: contrast(1.08) saturate(0.81);
+}
+.world-intro:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    radial-gradient(ellipse at 75% 25%, #ffc87824, transparent 35%),
+    linear-gradient(180deg, #13232925, transparent 27%, transparent 76%, #0b20255c);
+  pointer-events: none;
+}
+.world-map.immersive :is(.camera-guide, .battle-film, .camera-tools, .world-city, .world-news) {
+  display: none;
+}
+.back-from-film {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #0a1118b3;
+  border: 1px solid #f5dea664;
+  color: #fff5d9;
+  border-radius: 5px;
+  padding: 9px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  animation: conceal 3s forwards;
+}
+.back-from-film:focus-visible,
+.back-from-film:hover {
+  animation: none;
+}
+@keyframes conceal {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .world-map .film-buttons button {
+    padding: 0 6px;
+    min-width: 39px;
+  }
+  .battle-film {
+    padding: 7px 8px;
+  }
+}
+@media (max-width: 380px) {
+  .world-map .film-buttons button {
+    padding: 0 3px;
+    min-width: 34px;
+    font-size: 12px;
+  }
+}
+.camera-tools [data-testid='view-weather'] {
+  color: #e9c683;
+  border-inline: 1px solid #baa57947;
+}
+@media (max-width: 650px) {
+  .world-map .camera-tools {
+    bottom: 8px;
+    max-width: calc(100% - 8px);
+  }
+  .world-map .camera-tools button {
+    font-size: 12px;
+    min-width: 0;
+    padding: 0 clamp(4px, 1.58vw, 9px);
+  }
+}
+.weather-choice {
+  position: absolute;
+  top: max(25px, env(safe-area-inset-top));
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  box-shadow: 0 6px 22px #030c1226;
+  border: 1px solid #ffe8b564;
+  background: #101c21ca;
+  backdrop-filter: blur(12px);
+  border-radius: 5px;
+}
+.weather-choice button {
+  background: none;
+  cursor: pointer;
+  color: #e6dcc4;
+  font-size: 13px;
+  font-family: 'Songti SC', serif;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 8px 17px;
+  letter-spacing: 0.12em;
+}
+.weather-choice button:hover {
+  background: #ffffff14;
+}
+.weather-choice button[aria-pressed='true'] {
+  border-color: #ebc37a70;
+  color: #ffdda3;
+  background: #a47d4338;
+}
+@media (max-width: 620px) {
+  .weather-choice {
+    right: 16px;
+    top: max(14px, env(safe-area-inset-top));
+  }
+  .weather-choice button {
+    padding: 8px 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .weather-choice {
+    top: 10px;
+    right: 14px;
+  }
+  .weather-choice button {
+    padding: 6px 10px;
+  }
+}
+.camera-tools [data-testid='view-tour'] {
+  color: #ffd792;
+  background: #88632f47;
+}
+@media (max-width: 440px) {
+  .world-map .camera-tools:has([data-testid='view-tour']) button {
+    padding: 0 clamp(3px, calc(4vw - 9px), 8px);
+    font-size: 12px;
+  }
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  min-width: 42px;
+  gap: 8px;
+  background: #101c21ca;
+  border: 1px solid #e7d7b734;
+  border-radius: 5px;
+  color: #ebe1ca;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sound-toggle[aria-pressed='true'] {
+  color: #ffdb91;
+  border-color: #e6c07d85;
+}
+.sound-toggle:hover {
+  background: #2b3836;
+}
+.welcome-screen > .sound-toggle {
+  position: absolute;
+  top: max(25px, env(safe-area-inset-top));
+  left: 4vw;
+  padding: 0 15px;
+}
+.topbar .sound-toggle {
+  margin-left: 12px;
+  margin-right: 13px;
+  min-height: 40px;
+  background: transparent;
+  padding: 0 12px;
+}
+@media (max-width: 900px) {
+  .topbar .sound-toggle {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 0 5px;
+    margin: 0 0 0 6px;
+  }
+  .topbar .sound-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .welcome-screen > .sound-toggle {
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    min-height: 39px;
+    padding: 0 10px;
+  }
+  .welcome-screen > .sound-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .topbar .brand-lockup strong {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .topbar .turn-info {
+    gap: 3px;
+  }
+  .topbar .top-restart {
+    min-height: 34px;
+    padding: 0 6px;
+    margin-left: 5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .welcome-screen > .sound-toggle {
+    top: 10px;
+    left: auto;
+    right: 242px;
+    min-height: 34px;
+    padding: 0 8px;
+  }
+  .welcome-screen > .sound-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .welcome-card .eyebrow {
+    white-space: nowrap;
+    font-size: 14px;
+    gap: 10px;
+    letter-spacing: 0.2em;
+  }
+  .welcome-card .eyebrow:before,
+  .welcome-card .eyebrow:after {
+    width: 32px;
+  }
+  .welcome-card .welcome-lead {
+    text-wrap: balance;
+  }
+}
+/* Keep the short portrait layout clear of the gate's nameplate. */
+@media (orientation: portrait) and (max-height: 730px) {
+  .welcome-screen {
+    padding-bottom: max(5dvh, env(safe-area-inset-bottom));
+  }
+  .welcome-card .welcome-lead {
+    margin: 10px 0 18px;
+  }
+}
+@media (orientation: portrait) and (max-height: 610px) {
+  .welcome-card .eyebrow {
+    display: none;
+  }
+}
+.town-focus,
+.tour-caption {
+  position: absolute;
+  z-index: 5;
+  left: 16px;
+  top: 16px;
+  display: none;
+  color: #fff3d7;
+  font:
+    16px 'Songti SC',
+    serif;
+  letter-spacing: 0.055em;
+}
+.town-focus {
+  background: #111d1fee;
+  border: 1px solid #b6a070ab;
+  border-radius: 5px;
+  min-height: 42px;
+  padding: 9px 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 13px #080b0c40;
+}
+.town-focus b {
+  font: 13px system-ui;
+  padding-left: 12px;
+  margin-left: 12px;
+  border-left: 1px solid #d9b57566;
+  color: #f1c786;
+}
+.town-focus:is(:hover, :focus-visible) {
+  border-color: #ffdc97;
+}
+.town-focus .see-city,
+.world-map[data-view='landmark'] .see-site {
+  display: none;
+}
+.world-map[data-view='landmark'] .see-city {
+  display: inline;
+}
+.world-map:is([data-view='city'], [data-view='landmark']):not(.immersive) .town-focus {
+  display: flex;
+  align-items: center;
+}
+.world-map[data-view='地标'].immersive .tour-caption {
+  display: grid;
+  gap: 2px;
+  pointer-events: none;
+  text-shadow:
+    0 2px 9px #000,
+    0 0 5px #000;
+}
+.tour-caption small {
+  font-size: 14px;
+  letter-spacing: 0.31em;
+  color: #ffdc98;
+}
+.tour-caption strong {
+  font:
+    500 clamp(25px, 3.1vw, 52px) 'Kaiti SC',
+    serif;
+}
+@media (max-width: 1250px) {
+  .world-map:is([data-view='city'], [data-view='landmark']) .camera-guide {
+    display: none;
+  }
+}
+@media (max-width: 650px), (max-height: 540px) {
+  .town-focus,
+  .tour-caption {
+    left: 9px;
+    top: 9px;
+    font-size: 14px;
+  }
+  .town-focus {
+    min-height: 36px;
+    padding: 6px 9px;
+  }
+  .town-focus b {
+    font-size: 12px;
+  }
+  .tour-caption strong {
+    font-size: 22px;
+  }
+}
+
+/* Whole-column views and explicit navigation between scenes. */
+.world-map .film-buttons button {
+  min-width: 0;
+  padding-inline: 11px;
+}
+.world-map[data-view='director'] [data-testid='view-director'],
+.world-map[data-view='follow'] [data-testid='view-follow'],
+.world-map[data-view='close'] [data-testid='view-close'] {
+  background: #6d5839;
+  color: #ffe4ac;
+}
+@media (max-width: 1000px) {
+  .world-map .film-buttons button {
+    padding-inline: 6px;
+  }
+  .world-map .battle-film {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 440px) {
+  .world-map .film-buttons button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .world-map .film-buttons button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+
+.continuous-hint {
+  display: none;
+  font-size: 12px;
+  text-align: center;
+  color: #e9cf99;
+  padding-top: 3px;
+}
+.world-map:has(canvas[data-continuous='true']) .continuous-hint {
+  display: block;
+}
+@media (max-width: 440px) {
+  .world-map .film-title {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .world-map .film-title strong {
+    font-size: 14px;
+  }
+}
+.world-map [data-city] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* During a march the order panel is locked. Give that space back to
+   the live camera. The strategic layout returns with the same selection. */
+.game-screen:has(.battle-film) {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+.game-screen:has(.battle-film) :is(.score-strip, .command-panel, .top-restart, .brand-lockup small) {
+  display: none;
+}
+.game-screen:has(.battle-film) .map-region {
+  grid-area: 2 / 1;
+  min-height: 0;
+  height: 100%;
+}
+.game-screen:has(.battle-film) .topbar {
+  min-height: 0;
+  background: #111c1dfc;
+  border-color: #e7c07941;
+  box-shadow: none;
+}
+.game-screen:has(.battle-film) .turn-info {
+  flex: 1 0 auto;
+  justify-content: center;
+}
+.game-screen:has(.battle-film) .turn-info span {
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-items: baseline;
+  flex-direction: row;
+  gap: 7px;
+  min-width: 0;
+}
+.game-screen:has(.battle-film) .turn-info b {
+  margin-top: 0;
+  font-size: 14px;
+}
+.game-screen:has(.battle-film) .topbar .sound-toggle {
+  min-height: 34px;
+  margin-right: 0;
+}
+.game-screen:has(.battle-film) .brand-lockup strong {
+  font-size: 18px;
+}
+.world-map:has(.battle-film):not(.immersive)::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, #0411178a, transparent min(21%, 136px), transparent 77%, #07101480);
+}
+.world-map .battle-film {
+  inset: 0;
+  transform: none;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.world-map .film-title,
+.world-map .continuous-hint {
+  position: absolute;
+  left: max(env(safe-area-inset-left), 28px);
+  color: #fff5de;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 1px 4px #0a1114,
+    0 1px 14px #031519,
+    0 0 1px #000;
+}
+.world-map .film-title {
+  top: max(env(safe-area-inset-top), 21px);
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+.world-map .film-title strong {
+  font-size: 23px;
+  letter-spacing: 0.08em;
+  color: #ffe8ae;
+}
+.world-map .film-title span {
+  border-left: 1px solid #ffde8a7d;
+  padding-left: 16px;
+}
+.world-map .continuous-hint {
+  top: calc(max(env(safe-area-inset-top), 21px) + 32px);
+  padding-top: 0;
+  color: #f8dfaa;
+}
+.world-map:has(.battle-film) .camera-tools {
+  inset: max(env(safe-area-inset-top), 15px) max(env(safe-area-inset-right), 24px) auto auto;
+  transform: none;
+  padding: 3px;
+  background: #0a181dc7;
+  border: 1px solid #dfcfa04a;
+  backdrop-filter: blur(12px);
+}
+.world-map:has(.battle-film) .camera-tools button {
+  padding-inline: 10px;
+  min-width: 32px;
+  height: 33px;
+}
+.world-map .battle-film {
+  --dock: min(570px, calc(100% - 28px));
+  --bottom: max(env(safe-area-inset-bottom), 22px);
+}
+.world-map .film-buttons,
+.world-map .film-progress {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--dock);
+  margin: 0;
+}
+.world-map .film-buttons {
+  bottom: var(--bottom);
+  pointer-events: auto;
+  padding: 7px;
+  border: 1px solid #dcc9915c;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: #09161ce3;
+  box-shadow: 0 5px 24px #03111655;
+  backdrop-filter: blur(13px);
+}
+.world-map .film-buttons button {
+  height: 36px;
+  flex: 1 0 auto;
+  padding-inline: 8px;
+  font-size: 14px;
+}
+.world-map .film-buttons [data-testid='view-pause'] {
+  background: #9b452f;
+  border: 1px solid #d89964a1;
+}
+.world-map .film-buttons [data-testid='view-skip'] {
+  color: #e7cda6;
+}
+.world-map .film-progress {
+  bottom: calc(var(--bottom) + 51px);
+  z-index: 1;
+  height: 2px;
+  background: #e8ddd64a;
+}
+.world-map .film-progress i {
+  background: #ffda90;
+  box-shadow: 0 0 6px #d89960ad;
+}
+@media (max-width: 990px) {
+  .world-map .film-title {
+    gap: 9px;
+    font-size: 12px;
+    top: 18px;
+    left: max(env(safe-area-inset-left), 15px);
+  }
+  .world-map .film-title strong {
+    font-size: 17px;
+  }
+  .world-map .film-title span {
+    padding-left: 9px;
+  }
+  .world-map .continuous-hint {
+    left: max(env(safe-area-inset-left), 15px);
+    top: 46px;
+    font-size: 11px;
+  }
+  .world-map:has(.battle-film) .camera-tools {
+    top: 10px;
+    right: max(env(safe-area-inset-right), 12px);
+  }
+  .world-map:has(.battle-film) .camera-tools button {
+    padding-inline: 6px;
+    font-size: 12px;
+    min-width: 27px;
+  }
+}
+@media (max-width: 760px) {
+  .world-map .battle-film {
+    --dock: min(460px, calc(100% - 16px));
+    --bottom: max(env(safe-area-inset-bottom), 10px);
+  }
+  .world-map .film-buttons {
+    padding: 4px;
+    gap: 1px;
+  }
+  .world-map .film-buttons button {
+    padding-inline: 4px;
+    font-size: 12px;
+    height: 36px;
+  }
+  .world-map .film-progress {
+    bottom: calc(var(--bottom) + 45px);
+  }
+  .world-map:has(.battle-film) .camera-tools {
+    inset: auto auto calc(max(env(safe-area-inset-bottom), 10px) + 55px) 50%;
+    transform: translateX(-50%);
+    width: min(460px, calc(100% - 16px));
+    justify-content: space-between;
+    gap: 1px;
+  }
+  .world-map:has(.battle-film) .camera-tools button {
+    flex: 1 0 auto;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .game-screen:has(.battle-film) .turn-info {
+    flex: 0 0 auto;
+    gap: 14px;
+  }
+  .game-screen:has(.battle-film) .turn-info span {
+    gap: 4px;
+  }
+  .world-map .film-title {
+    top: max(env(safe-area-inset-top), 16px);
+  }
+  .world-map .continuous-hint {
+    top: calc(max(env(safe-area-inset-top), 16px) + 26px);
+  }
+}
+@media (max-height: 500px) {
+  .game-screen:has(.battle-film) {
+    grid-template-rows: 40px minmax(0, 1fr);
+  }
+  .world-map .battle-film {
+    --bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .world-map .film-buttons {
+    padding: 3px 5px;
+  }
+  .world-map .film-buttons button {
+    height: 29px;
+    font-size: 12px;
+  }
+  .world-map .film-progress {
+    bottom: calc(var(--bottom) + 36px);
+  }
+  .world-map:has(.battle-film) .camera-tools button {
+    height: 28px;
+  }
+}
+@media (max-width: 360px) {
+  .world-map .film-buttons button,
+  .world-map:has(.battle-film) .camera-tools button {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  .world-map .film-title strong {
+    font-size: 15px;
+  }
+  .world-map .film-title {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .world-map .film-title span {
+    padding-left: 6px;
+  }
+  .game-screen:has(.battle-film) .brand-lockup strong {
+    font-size: 15px;
+  }
+}
+/* Short landscape phones need the view switcher on the upper edge,
+   leaving room to see the rear rank enter below the gate. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  .world-map:has(.battle-film) .camera-tools {
+    inset: max(7px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto auto;
+    transform: none;
+    width: min(47.5vw, 315px);
+  }
+  .world-map:has(.battle-film) .camera-tools button {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .world-map .film-title {
+    display: grid;
+    gap: 1px;
+    top: 7px;
+    left: max(9px, env(safe-area-inset-left));
+  }
+  .world-map .film-title strong {
+    font-size: 15px;
+  }
+  .world-map .film-title span {
+    border: none;
+    padding-left: 0;
+    font-size: 11px;
+  }
+  .world-map .continuous-hint {
+    top: 46px;
+    left: max(9px, env(safe-area-inset-left));
+  }
+  .world-map .return-hint {
+    display: none;
+  }
+}
+.world-map.orbit-ready :is(canvas, [data-city]) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath id='a' d='M8 22C2 20 1 16 5 13C11 8 26 10 28 15C30 19 24 22 16 23M20 19L15 23L20 26M12 6L8 10L13 13' fill='none' stroke='%23101a20' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M8 22C2 20 1 16 5 13C11 8 26 10 28 15C30 19 24 22 16 23M20 19L15 23L20 26M12 6L8 10L13 13' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffe0a0' stroke='%23101a20'/%3E%3C/svg%3E")
+      16 16,
+    move;
+}
+@media (max-width: 450px) {
+  .world-map .camera-tools:has([data-testid='view-tour']) {
+    gap: 1px;
+    padding-inline: 2px;
+    width: min(386px, calc(100% - 8px));
+    justify-content: space-between;
+  }
+  .world-map .camera-tools:has([data-testid='view-tour']) button {
+    flex: 1 0 auto;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 360px) {
+  .world-map .camera-tools:has([data-testid='view-tour']) button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}
+@media (max-width: 760px) and (max-height: 540px) and (orientation: landscape) {
+  .world-map:not(:has(.battle-film)) .camera-tools {
+    width: min(390px, calc(100% - 6px));
+    gap: 1px;
+    padding: 2px;
+  }
+  .world-map:not(:has(.battle-film)) .camera-tools button {
+    min-width: 0;
+    flex: 1 0 auto;
+    font-size: clamp(10px, 1.94vw, 12px);
+    padding-inline: 1px;
+  }
+}
+.battle-film .skip-opponents {
+  pointer-events: auto;
+  position: absolute;
+  top: max(59px, calc(env(safe-area-inset-top) + 38px));
+  left: max(15px, env(safe-area-inset-left));
+  font-size: 12px;
+  padding: 7px 11px;
+  border-radius: 4px;
+  color: #ffe8ae;
+  border: 1px solid #d7b66d80;
+  background: #111d21de;
+  cursor: pointer;
+}
+@media (min-width: 991px) {
+  .battle-film .skip-opponents {
+    left: max(28px, env(safe-area-inset-left));
+  }
+}
+.world-map:has(canvas[data-continuous='true']) .skip-opponents {
+  top: max(79px, calc(env(safe-area-inset-top) + 60px));
+}

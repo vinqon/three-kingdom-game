@@ -1,3 +1,4 @@
+import { forecast } from './campaign.js';
 import { attack, endFactionTurn, legalTargets, transfer } from './actions.js';
 import { FACTION_ORDER } from './scenario.js';
 import { enumerateLegalActions } from './policies.js';
@@ -172,7 +173,7 @@ export function actionFeatures(state, action) {
     const strongestTargetHostileNeighbor = Math.max(...targetAfter.adjacentCityIds.map((id)=>afterState.cities[id]).filter((city)=>city.owner !== faction).map((city)=>city.troops), 0);
     const targetOwner = targetBefore.owner;
     const victory = afterState.winner === faction ? 1 : 0;
-    const captures = action.mode === 'attack' && action.troops > targetBefore.troops;
+    const captures = action.mode === 'attack' && targetAfter.owner === state.turnFaction;
     const strongestEnemyCities = Math.max(...FACTION_ORDER.filter((enemy)=>enemy !== faction).map((enemy)=>factionTotals(afterState, enemy).cities), 0);
     const strongestEnemyTroops = Math.max(...FACTION_ORDER.filter((enemy)=>enemy !== faction).map((enemy)=>factionTotals(afterState, enemy).troops), 0);
     const overkill = captures ? Math.max(0, action.troops - targetBefore.troops - 1) / Math.max(1, action.troops) : 0;
@@ -243,12 +244,13 @@ function compactCandidateActions(state) {
     for (const origin of Object.values(state.cities).filter((city)=>city.owner === state.turnFaction && city.troops > 1).sort((left, right)=>left.id.localeCompare(right.id))){
         const maxTroops = origin.troops - 1;
         for (const target of legalTargets(state, origin.id, 'attack')){
-            if (maxTroops > target.troops) {
+            const prediction = forecast(origin, target, maxTroops);
+            if (prediction.wins) {
                 add({
                     mode: 'attack',
                     originCityId: origin.id,
                     targetCityId: target.id,
-                    troops: target.troops + 1
+                    troops: Math.max(1, prediction.defense - prediction.attackBonus + 1)
                 });
                 add({
                     mode: 'attack',
@@ -301,7 +303,7 @@ function strategicPathAction(state) {
             const originDistance = plan.distances.get(action.originCityId) ?? Number.POSITIVE_INFINITY;
             const targetDistance = plan.distances.get(action.targetCityId) ?? Number.POSITIVE_INFINITY;
             const target = state.cities[action.targetCityId];
-            return targetDistance < originDistance && action.troops > target.troops;
+            return targetDistance < originDistance && forecast(state.cities[action.originCityId], target, action.troops).wins;
         }).sort((left, right)=>{
             const leftTarget = state.cities[left.targetCityId];
             const rightTarget = state.cities[right.targetCityId];
@@ -349,7 +351,10 @@ function decisionCacheKey(state) {
         ...Object.values(state.cities).sort((left, right)=>left.id.localeCompare(right.id)).flatMap((city)=>[
                 city.id,
                 city.owner,
-                city.troops
+                city.troops,
+                city.garrison?.wall,
+                city.garrison?.morale,
+                city.garrison?.role
             ])
     ].join('|');
 }
