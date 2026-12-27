@@ -1,3 +1,4 @@
+import { forecast } from './campaign.ts';
 import { attack, canDrawStratagem, drawStratagem, endFactionTurn, transfer, type StratagemResult } from './actions.ts';
 import { chooseAiActionForLevel, chooseStratagemAttack, type AiDecision, type AiLevel } from './ai.ts';
 import type { FactionId, GameState } from './types.ts';
@@ -68,7 +69,7 @@ export async function runAiRoundUntilPlayer(
         ? chooseStratagemAttack(next)
         : next.actionsRemaining > 0 ? chooseAiActionForLevel(next, aiLevel) : undefined;
       const favorableAttack = decision?.mode === 'attack' &&
-        decision.troops > next.cities[decision.targetCityId].troops;
+        forecast(next.cities[decision.originCityId], next.cities[decision.targetCityId], decision.troops).wins;
       if (!favorableAttack && canDrawStratagem(next)) {
         const beforeState = next;
         const result = drawStratagem(beforeState, undefined, random);

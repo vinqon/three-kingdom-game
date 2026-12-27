@@ -22,6 +22,8 @@ export function createActionPlayback(
     command: { ...command },
     phase: 'announce',
     originName: origin.name,
+    beforeOriginTroops: origin.troops,
+    afterOriginTroops: after.cities[origin.id].troops,
     targetName: beforeTarget.name,
     beforeTargetOwner: beforeTarget.owner,
     afterTargetOwner: afterTarget.owner,
@@ -60,4 +62,18 @@ export function visibleStateForPlayback(
   phase: PlaybackPhase,
 ): GameState {
   return phase === 'resolve' ? after : before;
+}
+
+// A marching column has already left the origin. The target changes only
+// at settlement. This is a display snapshot, never input to the rules.
+export function mapViewState(state: GameState, action: ActionPlayback | null): GameState {
+  if (!action || action.phase !== 'move') return state;
+  const id = action.command.originCityId;
+  return {
+    ...state,
+    cities: {
+      ...state.cities,
+      [id]: { ...state.cities[id], troops: action.afterOriginTroops },
+    },
+  };
 }

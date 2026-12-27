@@ -5,6 +5,7 @@ import { attack, beginFactionTurn, transfer } from './actions.ts';
 import {
   createActionPlayback,
   nextPlaybackPhase,
+  mapViewState,
   playbackDelay,
   visibleStateForPlayback,
 } from './playback.ts';
@@ -40,10 +41,7 @@ describe('action playback model', () => {
     const beforeAttack = beginFactionTurn(createLiteScenario('wei'));
     const attackCommand = { originCityId: 'xiangyang', targetCityId: 'chaisang', troops: 1 };
     const afterAttack = attack(beforeAttack, attackCommand).state;
-    assert.equal(
-      createActionPlayback(beforeAttack, afterAttack, 'attack', attackCommand).outcome,
-      'held',
-    );
+    assert.equal(createActionPlayback(beforeAttack, afterAttack, 'attack', attackCommand).outcome, 'held');
   });
 
   it('skips directly to resolve and exposes exact timing', () => {
@@ -74,4 +72,38 @@ describe('action playback model', () => {
     assert.deepEqual(skippedFinal, normalFinal);
     assert.deepEqual(skippedFinal.log, after.log);
   });
+});
+
+describe('map troop updates', () => {
+  for (const variant of ['transfer', 'captured', 'held'] as const) {
+    it('shows the departure once and settles ' + variant + ' from actual troop totals', () => {
+      const before = beginFactionTurn(createLiteScenario('shu', 24));
+      const targetCityId = variant === 'transfer' ? 'yongan' : 'xiangyang';
+      const mode = variant === 'transfer' ? 'transfer' : 'attack';
+      before.cities.jiangling.troops = 7;
+      before.cities[targetCityId].troops = 4;
+      const cmd = { originCityId: 'jiangling', targetCityId, troops: variant === 'held' ? 1 : 6 };
+      const snapshot = structuredClone(before);
+      const after = (mode === 'transfer' ? transfer : attack)(before, cmd).state;
+      const event = createActionPlayback(before, after, mode, cmd);
+      assert.equal(event.outcome, variant === 'transfer' ? 'transferred' : variant);
+      assert.equal(event.beforeOriginTroops, 7);
+      assert.equal(event.afterOriginTroops, 7 - cmd.troops);
+      assert.equal(mapViewState(before, event), before);
+      const walking = { ...event, phase: 'move' as const };
+      const frame = mapViewState(before, walking);
+      assert.equal(frame.cities.jiangling.troops, 7 - cmd.troops);
+      assert.equal(frame.cities[targetCityId], before.cities[targetCityId]);
+      assert.equal(frame.actionsRemaining, before.actionsRemaining);
+      assert.deepEqual(mapViewState(frame, walking), frame);
+      const resolved = mapViewState(after, { ...event, phase: 'resolve' });
+      assert.equal(resolved, after);
+      assert.equal(
+        resolved.cities[targetCityId].troops,
+        variant === 'held' ? 3 : variant === 'captured' ? 2 : 10,
+      );
+      assert.equal(resolved.cities[targetCityId].owner, variant === 'held' ? 'wei' : 'shu');
+      assert.deepEqual(before, snapshot);
+    });
+  }
 });

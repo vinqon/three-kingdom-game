@@ -1,0 +1,314 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #121313;
+  color: #ffedcc;
+  font:
+    16px/1.45 'Songti SC',
+    'STSong',
+    serif;
+}
+main,
+canvas,
+main:before {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+main {
+  --edge: clamp(20px, 4.6vw, 90px);
+}
+canvas {
+  touch-action: none;
+  cursor: grab;
+  display: block;
+}
+canvas:active {
+  cursor: grabbing;
+}
+main:before {
+  content: '';
+  z-index: 1;
+  background:
+    linear-gradient(90deg, #080f11ed 0%, #080e1040 23%, transparent 47%),
+    linear-gradient(0deg, #0a0e10df 0%, transparent 23%, transparent 83%, #0d101268);
+  pointer-events: none;
+}
+header,
+section,
+footer,
+#message {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+header {
+  left: var(--edge);
+  right: var(--edge);
+  top: max(env(safe-area-inset-top), 4vh, 16px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+a,
+button {
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  color: #fff2d9;
+  border-radius: 2px;
+  min-height: 40px;
+  padding: 9px 17px;
+  font: inherit;
+  letter-spacing: 0.07em;
+  text-shadow: 0 1px 3px #15110b;
+}
+a {
+  padding-left: 0;
+}
+button:hover,
+a:hover {
+  color: #ffd58c;
+  background: #99784238;
+}
+:focus-visible {
+  outline: 2px solid #ffd38a;
+  outline-offset: 2px;
+}
+canvas:focus-visible {
+  outline-offset: -3px;
+}
+[role='group'],
+.controls > button {
+  background: #10191bdd;
+  border-radius: 4px;
+  border: 1px solid #c9a96a6e;
+  padding: 3px;
+  display: flex;
+}
+button[aria-pressed='true'],
+.controls > button[aria-pressed='true'] {
+  background: #8d472c;
+  border: 1px solid #e2ae6e;
+  box-shadow: inset 0 0 14px #4612074a;
+  color: #fff0cd;
+}
+#owner button {
+  font-size: 20px;
+  line-height: 1;
+  padding: 7px 16px;
+}
+section {
+  top: 49%;
+  left: var(--edge);
+  transform: translateY(-50%);
+}
+small {
+  font-size: 14px;
+  letter-spacing: 0.48em;
+  color: #e5ba76;
+}
+h1 {
+  font:
+    600 clamp(36px, 4.25vw, 86px)/1.2 'Kaiti SC',
+    'STKaiti',
+    serif;
+  letter-spacing: 0.06em;
+  margin: 9px 0 30px;
+}
+#style {
+  flex-direction: column;
+  width: min(184px, 22vw);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  gap: 10px;
+}
+#style button {
+  font-size: 19px;
+  letter-spacing: 0.22em;
+  text-align: left;
+  border: 1px solid transparent;
+  border-left: 2px solid #bf9b6b5e;
+  padding: 12px 20px;
+}
+#style button[aria-pressed='true'] {
+  background: linear-gradient(90deg, #7c3825eb, #6c291721);
+  color: #ffdda1;
+  border-color: #edb77542;
+  border-left: 3px solid #ffd58d;
+  box-shadow: none;
+}
+footer {
+  left: 0;
+  right: 0;
+  bottom: max(3.6vh, env(safe-area-inset-bottom), 12px);
+  text-align: center;
+}
+footer p {
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  color: #efdebf;
+  margin: 0 0 12px;
+  text-shadow: 0 1px 4px #000;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.controls > button {
+  display: block;
+  padding: 8px 14px;
+}
+#message {
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  color: #f6ce8c;
+  background: #131616d4;
+  padding: 14px 20px;
+  border-radius: 4px;
+  text-align: center;
+}
+@media (max-width: 850px) and (orientation: portrait) {
+  main {
+    --edge: 5vw;
+  }
+  main:before {
+    background: linear-gradient(
+      0deg,
+      #091013f5,
+      #08111367 18%,
+      transparent 33%,
+      transparent 66%,
+      #0b13159e 88%,
+      #080f11eb
+    );
+  }
+  header {
+    top: max(14px, env(safe-area-inset-top));
+  }
+  section {
+    top: max(73px, calc(env(safe-area-inset-top) + 62px));
+    left: var(--edge);
+    right: var(--edge);
+    transform: none;
+  }
+  section small,
+  section h1 {
+    display: none;
+  }
+  #style {
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0;
+    background: #101819ba;
+    border: 1px solid #cdab7261;
+  }
+  #style button {
+    flex: 1;
+    text-align: center;
+    font-size: clamp(12px, 3.4vw, 16px);
+    letter-spacing: 0;
+    padding: 8px 0;
+    border: 0;
+  }
+  #style button[aria-pressed='true'] {
+    background: #81422e;
+    border: 0;
+    box-shadow: inset 0 -2px #ffd58d;
+  }
+  footer {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    width: 94%;
+    max-width: 385px;
+    margin: auto;
+    padding: 0 4px;
+  }
+  .controls > button {
+    grid-column: span 2;
+  }
+  .controls > div button {
+    padding: 6px 0;
+    flex: 1;
+  }
+  #scale {
+    grid-column: span 4;
+  }
+  #pose {
+    grid-column: span 2;
+  }
+  .controls button {
+    font-size: 14px;
+    padding: 6px 13px;
+  }
+  footer p {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+  #owner button {
+    font-size: 18px;
+    padding: 6px 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  main {
+    --edge: max(17px, env(safe-area-inset-left));
+  }
+  header {
+    top: 8px;
+  }
+  section {
+    top: 51%;
+  }
+  section small,
+  section h1,
+  footer p {
+    display: none;
+  }
+  #style {
+    gap: 4px;
+    width: 142px;
+  }
+  #style button {
+    font-size: 14px;
+    padding: 7px 11px;
+    min-height: 34px;
+  }
+  button,
+  a,
+  #owner button,
+  .controls > button {
+    font-size: 14px;
+    padding: 6px 11px;
+    min-height: 33px;
+  }
+  footer {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .controls {
+    gap: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .controls button {
+    font-size: 13px;
+    padding: 6px 5px;
+  }
+  .controls > div button {
+    padding: 6px 0;
+  }
+}

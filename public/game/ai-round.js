@@ -1,3 +1,4 @@
+import { forecast } from './campaign.js';
 import { attack, canDrawStratagem, drawStratagem, endFactionTurn, transfer } from './actions.js';
 import { chooseAiActionForLevel, chooseStratagemAttack } from './ai.js';
 function reinforcedCityIds(before, after, faction) {
@@ -18,7 +19,7 @@ export async function runAiRoundUntilPlayer(state, observer = ()=>{}, aiLevel = 
         });
         while(next.status === 'playing'){
             const decision = next.stratagemAttackAvailable ? chooseStratagemAttack(next) : next.actionsRemaining > 0 ? chooseAiActionForLevel(next, aiLevel) : undefined;
-            const favorableAttack = decision?.mode === 'attack' && decision.troops > next.cities[decision.targetCityId].troops;
+            const favorableAttack = decision?.mode === 'attack' && forecast(next.cities[decision.originCityId], next.cities[decision.targetCityId], decision.troops).wins;
             if (!favorableAttack && canDrawStratagem(next)) {
                 const beforeState = next;
                 const result = drawStratagem(beforeState, undefined, random);

@@ -10,6 +10,8 @@ export function createActionPlayback(before, after, mode, command) {
         },
         phase: 'announce',
         originName: origin.name,
+        beforeOriginTroops: origin.troops,
+        afterOriginTroops: after.cities[origin.id].troops,
         targetName: beforeTarget.name,
         beforeTargetOwner: beforeTarget.owner,
         afterTargetOwner: afterTarget.owner,
@@ -30,4 +32,18 @@ export function playbackDelay(actor, phase, reducedMotion) {
 }
 export function visibleStateForPlayback(before, after, phase) {
     return phase === 'resolve' ? after : before;
+}
+export function mapViewState(state, action) {
+    if (!action || action.phase !== 'move') return state;
+    const id = action.command.originCityId;
+    return {
+        ...state,
+        cities: {
+            ...state.cities,
+            [id]: {
+                ...state.cities[id],
+                troops: action.afterOriginTroops
+            }
+        }
+    };
 }

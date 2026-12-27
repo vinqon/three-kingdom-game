@@ -46,7 +46,7 @@ describe('lightweight browser game contract', () => {
     assert.match(mapSource, /`city-\$\{city\.id\}`/);
   });
 
-  it('uses one responsive SVG graph for roads and city markers', () => {
+  it('retains the accessible SVG fallback for unavailable WebGL', () => {
     assert.match(mapSource, /h\(\s*['"]svg['"]/);
     assert.match(mapSource, /h\(\s*['"]line['"]/);
     assert.match(mapSource, /adjacentCityIds/);
@@ -165,20 +165,22 @@ describe('lightweight browser game contract', () => {
     }
   });
 
-  it('contains only the approved lightweight rules and copy', () => {
+  it('explains the campaign rules before orders are committed', () => {
     assert.match(appSource, /自动增兵/);
     assert.match(appSource, /每回合 2 次行动/);
     assert.match(appSource, /调兵/);
     assert.match(appSource, /进攻/);
-    assert.doesNotMatch(appSource, /粮草|城防|武将|修城|征兵|军师|猛将|守将/);
+    for (const term of ['城防','克制','士气','100 人','forecast(origin, target']) assert.ok(appSource.includes(term));
+    assert.doesNotMatch(appSource, /兵力相减定胜负|粮草|修城|征兵/);
   });
 
-  it('publishes only the approved lightweight game modules', async () => {
+  it('publishes the campaign and its shared rules', async () => {
     const modules = (await readdir(new URL('../public/game/', import.meta.url))).sort();
     assert.deepEqual(modules, [
       'actions.js',
       'ai-round.js',
       'ai.js',
+      'campaign.js',
       'heuristic-policy.js',
       'playback.js',
       'policies.js',
@@ -202,19 +204,64 @@ describe('lightweight browser game contract', () => {
     assert.equal(typeof module.App, 'function');
   });
 
-  it('keeps the offline public payload below 15 MB', async () => {
-    const files = [
-      '../public/app.js',
-      '../public/map-canvas.js',
-      '../public/styles.css',
-      '../public/assets/three-kingdoms-terrain.png',
-      '../public/vendor/chunk-2N7SOW45.js',
-      '../public/vendor/chunk-DLHEHLV2.js',
-      '../public/vendor/react/esm-index-production.js',
-      '../public/vendor/react-dom/esm-client-production.js',
-    ];
+  it('loads local three-dimensional rendering, labels and playback controls', async () => {
+    const layer = await readFile(new URL('../public/world/map.js', import.meta.url), 'utf8');
+    const renderer = await readFile(new URL('../public/world/scene.js', import.meta.url), 'utf8');
+    assert.match(appSource,/h\(WorldMap/);
+    assert.match(renderer,/new T.WebGLRenderer/);
+    for (const name of ['game-map','city-','pause','speed','skip','follow','close','overview','interactionLocked']) assert.ok(layer.includes(name),name);
+    assert.doesNotMatch(renderer,/https?:\/\//);
+  });
+
+  it('keeps the entire offline public payload below 15 MB', async () => {
+    const root = new URL('../public/',import.meta.url);
     let total = 0;
-    for (const file of files) total += (await stat(new URL(file, import.meta.url))).size;
+    for (const file of await readdir(root,{recursive:true})) {
+      const entry = await stat(new URL(file, root));
+      if (entry.isFile()) total += entry.size;
+    }
     assert.ok(total < 15 * 1024 * 1024, `${total} bytes`);
+  });
+});
+
+describe('switchable map and 3D presentation', () => {
+  it('offers a persistent map choice with one active renderer',()=>{
+    assert.match(appSource,/view\s*===\s*'map'\s*\?\s*StrategyMap\s*:\s*WorldMap/);
+    assert.match(appSource,/localStorage\.setItem\('sanguo.display'/);
+    assert.match(mapSource,/aria-pressed/);
+    assert.match(mapSource,/from\.originalOwner !== to\.originalOwner/);
+  });
+  it('fits both endpoint labels and their troop changes in every map size',async()=>{
+    const {namePlacement}=await import('../public/map-canvas.js');
+    const {createLiteScenario}=await import('../public/game/scenario.js');
+    let checked=0;
+    for (const n of [12,18,24]){
+      const byId=createLiteScenario('wei',n).cities;
+      const cities=Object.values(byId);
+      for(const a of cities)for(const to of a.adjacentCityIds){
+        const b=byId[to], labels=[];
+        for(const c of cities){
+          const other=c===a?b:c===b?a:null;
+          const box=namePlacement(c,other,n,other?'−12':null);
+          const {x,y}=c.position;
+          labels.push({id:c.id,x:x+box.offset,y:y+box.labelY+17,w:box.labelWidth/2,h:17});
+          if(box.aside)labels.push({id:c.id,x:x+box.deltaX,y:y+box.deltaY,w:27,h:16});
+        }
+        for(const [i,tag] of labels.entries()){
+          const msg=n+' cities '+a.id+' to '+b.id+' '+tag.id;
+          assert.ok(tag.x-tag.w>=32 && tag.x+tag.w<=1000 && tag.y-tag.h>=0 && tag.y+tag.h<=716,msg);
+          for(const prev of labels.slice(0,i)){
+            assert.ok(Math.abs(tag.x-prev.x)>=tag.w+prev.w||Math.abs(tag.y-prev.y)>=tag.h+prev.h,msg+' overlaps '+prev.id);
+          }
+          for(const c of cities){
+            const dx=Math.max(0,Math.abs(tag.x-c.position.x)-tag.w);
+            const dy=Math.max(0,Math.abs(tag.y-c.position.y)-tag.h);
+            assert.ok(Math.hypot(dx,dy)>=27,msg+' covers '+c.id);
+          }
+        }
+        checked++;
+      }
+    }
+    assert.equal(checked,156);
   });
 });

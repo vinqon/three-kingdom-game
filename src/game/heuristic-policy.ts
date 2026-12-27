@@ -1,3 +1,4 @@
+import { forecast } from './campaign.ts';
 import { attack, endFactionTurn, legalTargets, transfer } from './actions.ts';
 import { FACTION_ORDER } from './scenario.ts';
 import type { CityState, FactionId, GameState } from './types.ts';
@@ -230,7 +231,7 @@ export function actionFeatures(state: GameState, action: AiDecision): ActionFeat
   );
   const targetOwner = targetBefore.owner;
   const victory = afterState.winner === faction ? 1 : 0;
-  const captures = action.mode === 'attack' && action.troops > targetBefore.troops;
+  const captures = action.mode === 'attack' && targetAfter.owner === state.turnFaction;
   const strongestEnemyCities = Math.max(
     ...FACTION_ORDER
       .filter((enemy) => enemy !== faction)
@@ -342,12 +343,13 @@ function compactCandidateActions(state: GameState): AiDecision[] {
     .sort((left, right) => left.id.localeCompare(right.id))) {
     const maxTroops = origin.troops - 1;
     for (const target of legalTargets(state, origin.id, 'attack')) {
-      if (maxTroops > target.troops) {
+      const prediction = forecast(origin, target, maxTroops);
+      if (prediction.wins) {
         add({
           mode: 'attack',
           originCityId: origin.id,
           targetCityId: target.id,
-          troops: target.troops + 1,
+          troops: Math.max(1, prediction.defense - prediction.attackBonus + 1),
         });
         add({
           mode: 'attack',
@@ -417,7 +419,7 @@ function strategicPathAction(state: GameState): AiDecision | undefined {
         const originDistance = plan.distances.get(action.originCityId) ?? Number.POSITIVE_INFINITY;
         const targetDistance = plan.distances.get(action.targetCityId) ?? Number.POSITIVE_INFINITY;
         const target = state.cities[action.targetCityId];
-        return targetDistance < originDistance && action.troops > target.troops;
+        return targetDistance < originDistance && forecast(state.cities[action.originCityId], target, action.troops).wins;
       })
       .sort((left, right) => {
         const leftTarget = state.cities[left.targetCityId];
@@ -502,7 +504,7 @@ function decisionCacheKey(state: GameState): string {
     state.status,
     ...Object.values(state.cities)
       .sort((left, right) => left.id.localeCompare(right.id))
-      .flatMap((city) => [city.id, city.owner, city.troops]),
+      .flatMap((city) => [city.id, city.owner, city.troops, city.garrison?.wall, city.garrison?.morale, city.garrison?.role]),
   ].join('|');
 }
 

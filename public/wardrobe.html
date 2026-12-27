@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#100f0c" />
+  <title>人物近观 · 三国山河</title>
+  <link rel="icon" type="image/png" href="./assets/app-icon-192.png" />
+  <link rel="stylesheet" href="./world/studio.css" />
+  <main>
+    <canvas
+      tabindex="0"
+      aria-label="三维人物。拖动或使用方向键旋转，滚轮、双指或加减键缩放。按空格暂停。"
+    ></canvas>
+    <p id="message" role="status">正在载入人物…</p>
+    <header>
+      <a href="./" data-testid="back-game">‹　返回游戏</a>
+      <div id="owner" role="group" aria-label="选择阵营">
+        <button value="wei">魏</button><button value="shu" aria-pressed="true">蜀</button
+        ><button value="wu">吴</button>
+      </div>
+    </header>
+    <section aria-label="切换人物装束">
+      <small>三国山河</small>
+      <h1>人物近观</h1>
+      <div id="style" role="group" aria-label="装束">
+        <button value="mantle" aria-pressed="true">披风领队</button>
+        <button value="guard">甲衣军士</button>
+        <button value="wrapped">束发军士</button>
+        <button value="coat">布袍军士</button>
+      </div>
+    </section>
+    <footer>
+      <p id="guide">拖动旋转　·　滚轮或双指缩放</p>
+      <div class="controls">
+        <div id="scale" role="group" aria-label="观察距离">
+          <button value="body" aria-pressed="true">全身</button><button value="bust">衣装</button>
+        </div>
+        <div id="pose" role="group" aria-label="人物动作">
+          <button value="idle" aria-pressed="true">站立</button><button value="walk">行军</button>
+        </div>
+        <button id="spin" aria-pressed="false">环看</button>
+        <button id="freeze">暂停</button>
+        <button id="home">复位</button>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="./world/studio.js"></script>
+</html>

@@ -15,6 +15,7 @@ export interface CityState {
   owner: FactionId;
   troops: number;
   capitalOf?: FactionId;
+  garrison?: { wall: number; morale: number; role: number };
   adjacentCityIds: string[];
   position: {
     x: number;
@@ -55,6 +56,8 @@ export interface ActionPlayback {
   command: MoveCommand;
   phase: PlaybackPhase;
   originName: string;
+  beforeOriginTroops: number;
+  afterOriginTroops: number;
   targetName: string;
   beforeTargetOwner: FactionId;
   afterTargetOwner: FactionId;

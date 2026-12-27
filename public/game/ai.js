@@ -1,3 +1,4 @@
+import { forecast } from './campaign.js';
 import { attack, legalTargets, transfer } from './actions.js';
 import { createHeuristicPolicy, trainedHeuristicWeights } from './heuristic-policy.js';
 function winningAttacks(state) {
@@ -6,7 +7,7 @@ function winningAttacks(state) {
         if (origin.owner !== state.turnFaction || origin.troops < 2) continue;
         const troops = origin.troops - 1;
         for (const target of legalTargets(state, origin.id, 'attack')){
-            if (troops > target.troops) {
+            if (forecast(origin, target, troops).wins) {
                 candidates.push({
                     mode: 'attack',
                     originCityId: origin.id,

@@ -1,3 +1,4 @@
+import { forecast } from './campaign.ts';
 import { attack, legalTargets, transfer } from './actions.ts';
 import { createHeuristicPolicy, trainedHeuristicWeights } from './heuristic-policy.ts';
 import type { AiDecision } from './policies.ts';
@@ -12,7 +13,7 @@ function winningAttacks(state: GameState): AiDecision[] {
     if (origin.owner !== state.turnFaction || origin.troops < 2) continue;
     const troops = origin.troops - 1;
     for (const target of legalTargets(state, origin.id, 'attack')) {
-      if (troops > target.troops) {
+      if (forecast(origin, target, troops).wins) {
         candidates.push({ mode: 'attack', originCityId: origin.id, targetCityId: target.id, troops });
       }
     }

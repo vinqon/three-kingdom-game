@@ -1,3 +1,4 @@
+import { forecast } from './campaign.ts';
 import { FACTION_ORDER } from './scenario.ts';
 import {
   GameRuleError,
@@ -199,13 +200,20 @@ export function attack(state: GameState, command: MoveCommand): ActionResult {
   next.cities[origin.id].troops -= command.troops;
 
   let message: string;
-  if (command.troops > target.troops) {
-    const remaining = command.troops - target.troops;
+  const { wins, remaining } = forecast(origin, target, command.troops);
+  const a = next.cities[origin.id].garrison;
+  const d = next.cities[target.id].garrison;
+  if (a && d) {
+    a.morale = wins ? Math.min(2, a.morale + 1) : 0;
+    d.morale = wins ? 0 : Math.min(2, d.morale + 1);
+    d.wall = Math.max(0, d.wall - 1);
+  }
+  if (wins) {
     next.cities[target.id].owner = origin.owner;
     next.cities[target.id].troops = remaining;
     message = `${origin.name}出兵${command.troops}，攻占${target.name}，留下${remaining}兵。`;
   } else {
-    const remaining = Math.max(1, target.troops - command.troops);
+
     next.cities[target.id].troops = remaining;
     message = `${origin.name}出兵${command.troops}进攻${target.name}失败，守军剩${remaining}兵。`;
   }
